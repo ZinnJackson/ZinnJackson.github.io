@@ -29,6 +29,8 @@
     .project { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 19px 20px; border: 1px solid #dce8e6; border-radius: 9px; background: #f8fbfa; }
     .project h3 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
     .project p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    #chat.project { display: block; }
+    .project .chat-intro { margin: 4px 0 20px; font-size: 14px; }
     #projects > p { margin: 17px 0 0; }
     #projects > p a { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 14px; font-weight: 650; text-decoration: none; }
     #projects > p a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -94,28 +96,21 @@
 
       <section class="section" id="projects" aria-labelledby="projects-title">
         <h2 id="projects-title">Projects</h2>
-        <article class="project">
-          <div>
-            <h3>Assignment 3: JavaScript Game</h3>
-            <p>Project details coming soon.</p>
+        <article class="project" id="chat" aria-labelledby="chat-title">
+          <h3 id="chat-title">Talk with Eliza</h3>
+          <p class="chat-intro">A small, old-school conversation experiment. Share a thought and Eliza will reflect it back with a question.</p>
+          <div class="chat-shell">
+            <div class="chat-header"><span class="chat-dot" aria-hidden="true"></span><strong>Eliza</strong><span>here to listen</span></div>
+            <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Chat messages"></div>
+            <form class="chat-form" id="chat-form">
+              <label class="visually-hidden" for="chat-input">Your message</label>
+              <input id="chat-input" name="message" type="text" maxlength="500" placeholder="Type a message…" autocomplete="off" required>
+              <button type="submit">Send</button>
+            </form>
           </div>
+          <div class="chat-actions"><span>Runs in your browser; messages are not saved or sent.</span><button id="chat-reset" type="button">Start over</button></div>
         </article>
         <p><a href="https://github.com/ZinnJackson" target="_blank" rel="noopener noreferrer">View my GitHub profile ↗</a></p>
-      </section>
-
-      <section class="section" id="chat" aria-labelledby="chat-title">
-        <h2 id="chat-title">Talk with Eliza</h2>
-        <p class="chat-intro">A small, old-school conversation experiment. Share a thought and Eliza will reflect it back with a question.</p>
-        <div class="chat-shell">
-          <div class="chat-header"><span class="chat-dot" aria-hidden="true"></span><strong>Eliza</strong><span>here to listen</span></div>
-          <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Chat messages"></div>
-          <form class="chat-form" id="chat-form">
-            <label class="visually-hidden" for="chat-input">Your message</label>
-            <input id="chat-input" name="message" type="text" maxlength="500" placeholder="Type a message…" autocomplete="off" required>
-            <button type="submit">Send</button>
-          </form>
-        </div>
-        <div class="chat-actions"><span>Runs in your browser; messages are not saved or sent.</span><button id="chat-reset" type="button">Start over</button></div>
       </section>
     </main>
 
