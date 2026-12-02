@@ -32,6 +32,22 @@
     #projects > p { margin: 17px 0 0; }
     #projects > p a { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 14px; font-weight: 650; text-decoration: none; }
     #projects > p a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .chat-intro { margin: -5px 0 20px; color: var(--muted); font-size: 14px; }
+    .chat-shell { overflow: hidden; border: 1px solid #dce8e6; border-radius: 10px; background: #fbfdfc; }
+    .chat-header { display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-bottom: 1px solid var(--line); background: #f4f9f7; }
+    .chat-dot { width: 9px; height: 9px; border-radius: 50%; background: #3b9a7b; box-shadow: 0 0 0 4px #dff1e9; }
+    .chat-header strong { font-size: 13px; }
+    .chat-header span:last-child { color: var(--muted); font-size: 12px; }
+    .chat-log { display: flex; min-height: 270px; max-height: 390px; flex-direction: column; gap: 12px; overflow-y: auto; padding: 18px; scroll-behavior: smooth; }
+    .message { max-width: min(84%, 590px); padding: 10px 13px; border-radius: 12px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+    .message.bot { align-self: flex-start; border: 1px solid #e0eae6; border-top-left-radius: 4px; background: #fff; }
+    .message.user { align-self: flex-end; border-top-right-radius: 4px; background: #176b62; color: #fff; }
+    .chat-form { display: flex; gap: 9px; padding: 13px; border-top: 1px solid var(--line); background: #fff; }
+    .chat-form input { min-width: 0; flex: 1; padding: 11px 13px; border: 1px solid #cddbd8; border-radius: 7px; color: var(--ink); font: inherit; font-size: 14px; }
+    .chat-form button { padding: 10px 16px; border: 0; border-radius: 7px; background: var(--green); color: #fff; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+    .chat-form button:hover { background: #12584f; }
+    .chat-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .chat-actions button { padding: 2px 0; border: 0; background: transparent; color: var(--green); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     footer { margin-top: 28px; padding: 19px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
     :focus-visible { outline: 3px solid #71b8a8; outline-offset: 3px; }
     @media (max-width: 520px) {
@@ -44,6 +60,9 @@
       .hero::after { right: -210px; }
       .section { margin-top: 16px; padding: 25px 22px 27px; }
       .project { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .chat-log { min-height: 250px; padding: 14px; }
+      .chat-form { padding: 10px; }
+      .chat-form button { padding: 9px 12px; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
@@ -56,6 +75,7 @@
         <nav aria-label="Main navigation">
           <a href="#about">About</a>
           <a href="#projects">Projects</a>
+          <a href="#chat">Chat</a>
           <a href="https://github.com/ZinnJackson/ZinnJackson.github.io" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a>
         </nav>
       </div>
@@ -82,10 +102,97 @@
         </article>
         <p><a href="https://github.com/ZinnJackson" target="_blank" rel="noopener noreferrer">View my GitHub profile ↗</a></p>
       </section>
+
+      <section class="section" id="chat" aria-labelledby="chat-title">
+        <h2 id="chat-title">Talk with Eliza</h2>
+        <p class="chat-intro">A small, old-school conversation experiment. Share a thought and Eliza will reflect it back with a question.</p>
+        <div class="chat-shell">
+          <div class="chat-header"><span class="chat-dot" aria-hidden="true"></span><strong>Eliza</strong><span>here to listen</span></div>
+          <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Chat messages"></div>
+          <form class="chat-form" id="chat-form">
+            <label class="visually-hidden" for="chat-input">Your message</label>
+            <input id="chat-input" name="message" type="text" maxlength="500" placeholder="Type a message…" autocomplete="off" required>
+            <button type="submit">Send</button>
+          </form>
+        </div>
+        <div class="chat-actions"><span>Runs in your browser; messages are not saved or sent.</span><button id="chat-reset" type="button">Start over</button></div>
+      </section>
     </main>
 
     <footer>© <span id="year">2026</span> Jackson Zinn</footer>
   </div>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <style>.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }</style>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const chatLog = document.getElementById('chat-log');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+
+    function addMessage(text, speaker) {
+      const message = document.createElement('div');
+      message.className = `message ${speaker}`;
+      message.textContent = text;
+      chatLog.append(message);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function elizaReply(input) {
+      const text = input.trim();
+      const lower = text.toLowerCase();
+      if (/\b(kill myself|suicide|hurt myself|self-harm|end my life)\b/i.test(lower)) {
+        return `I'm sorry things feel this hard. Please tell a trusted adult nearby right now. If you might be in immediate danger, call your local emergency number or go to an adult who can help you stay safe.`;
+      }
+      const rules = [
+        [/\b(i am|i'm) (sad|unhappy|upset|lonely|anxious|worried|afraid|scared|angry|stressed|tired)\b/i, m => `I'm sorry you're feeling ${m[2]}. What do you think has been contributing to that?`],
+        [/\b(i feel|i feel like)\s+(.+)/i, m => `What makes you feel ${m[2].replace(/[.!?]+$/, '')}?`],
+        [/\b(i want|i wish)\s+(.+)/i, m => `What would it mean to you if you ${m[2].replace(/[.!?]+$/, '')}?`],
+        [/\b(i need)\s+(.+)/i, m => `What do you think would help you get ${m[2].replace(/[.!?]+$/, '')}?`],
+        [/\bmy (mother|mom|father|dad|family|friend|teacher|sister|brother)\b/i, m => `Tell me more about your relationship with your ${m[1]}.`],
+        [/\b(because|since)\s+(.+)/i, m => `Is that the main reason, or is there something else behind it?`],
+        [/\b(always|never|every time)\b/i, () => `Can you think of a time when it felt different?`],
+        [/\b(hello|hi|hey)\b/i, () => `Hello. What would you like to talk about?`],
+        [/\b(you are|you're)\b/i, () => `What makes you say that about me?`],
+        [/\b(i think)\s+(.+)/i, m => `What leads you to think ${m[2].replace(/[.!?]+$/, '')}?`],
+        [/\b(yes|yeah|yep)\b/i, () => `You sound sure. What else comes to mind?`],
+        [/\b(no|nope)\b/i, () => `I see. What would feel closer to the truth?`],
+        [/\b(help|advice|what should i do)\b/i, () => `I can help you think it through. What options have you considered so far?`],
+        [/\?$/, () => `What do you think the answer might be?`]
+      ];
+      for (const [pattern, respond] of rules) {
+        const match = text.match(pattern);
+        if (match) return respond(match);
+      }
+      const reflections = [
+        `Why do you say ${text.replace(/[.!?]+$/, '')}?`,
+        `How does that make you feel?`,
+        `What feels most important about that to you?`,
+        `Could you tell me a little more?`
+      ];
+      return reflections[Math.floor(Math.random() * reflections.length)];
+    }
+
+    function startChat() {
+      chatLog.replaceChildren();
+      addMessage(`Hello. I'm Eliza. What would you like to talk about?`, 'bot');
+    }
+
+    chatForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      addMessage(text, 'user');
+      addMessage(elizaReply(text), 'bot');
+      chatInput.value = '';
+      chatInput.focus();
+    });
+
+    document.getElementById('chat-reset').addEventListener('click', () => {
+      startChat();
+      chatInput.focus();
+    });
+
+    startChat();
+  </script>
 </body>
 </html>
