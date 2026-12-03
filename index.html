@@ -98,7 +98,7 @@
         <h2 id="projects-title">Projects</h2>
         <article class="project" id="chat" aria-labelledby="chat-title">
           <h3 id="chat-title">Captain Blackbeard</h3>
-          <p class="chat-intro">An old-school, ELIZA-style conversation with a pirate's voice. Share a thought, and Captain Blackbeard will answer with a question.</p>
+          <p class="chat-intro">An old-school, ELIZA-style conversation with a pirate's voice. Begin your message with “Captain,” then share a thought.</p>
           <div class="chat-shell">
             <div class="chat-header"><span class="chat-dot" aria-hidden="true"></span><strong>Captain Blackbeard</strong><span>ready to listen, arrr</span></div>
             <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Chat messages"></div>
@@ -137,6 +137,14 @@
       if (/\b(kill myself|suicide|hurt myself|self-harm|end my life|want to die|don't want to live)\b/i.test(text)) {
         return `I'm sorry things feel this hard. Please tell a trusted adult nearby right now. If you might be in immediate danger, call your local emergency number or go to an adult who can help you stay safe.`;
       }
+      const addressedToCaptain = /^(?:(?:hey|hello|hi|ahoy)[,\s]+)?captain(?:\s+blackbeard)?\b[,:!\s-]*/i;
+      if (!addressedToCaptain.test(text)) {
+        return `Arrr, please address me as Captain before we chat, matey.`;
+      }
+      const addressedText = text.replace(addressedToCaptain, '').trim();
+      if (!addressedText) {
+        return `Aye, matey. What would ye like to talk about?`;
+      }
       const rules = [
         [/\b(i am|i'm) (sad|unhappy|upset|lonely|anxious|worried|afraid|scared|angry|stressed|tired)\b/i, m => `Arrr, feeling ${m[2]} can be rough. What do ye think might be behind it?`],
         [/\bi feel(?: like)?\s+(.+)/i, m => `What makes ye feel ${m[1].replace(/[.!?]+$/, '')}, matey?`],
@@ -154,11 +162,11 @@
         [/\?$/, () => `What do ye reckon the answer might be, matey?`]
       ];
       for (const [pattern, respond] of rules) {
-        const match = text.match(pattern);
+        const match = addressedText.match(pattern);
         if (match) return respond(match);
       }
       const reflections = [
-        `Why do ye say ${text.replace(/[.!?]+$/, '')}, matey?`,
+        `Why do ye say ${addressedText.replace(/[.!?]+$/, '')}, matey?`,
         `How does that make ye feel?`,
         `What matters most to ye about that?`,
         `Could ye tell me a little more, matey?`
@@ -168,7 +176,7 @@
 
     function startChat() {
       chatLog.replaceChildren();
-      addMessage(`Ahoy, matey. What would ye like to talk about?`, 'bot');
+      addMessage(`Ahoy, matey. Address me as Captain, then tell me what is on yer mind.`, 'bot');
     }
 
     chatForm.addEventListener('submit', event => {
