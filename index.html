@@ -97,10 +97,10 @@
       <section class="section" id="projects" aria-labelledby="projects-title">
         <h2 id="projects-title">Projects</h2>
         <article class="project" id="chat" aria-labelledby="chat-title">
-          <h3 id="chat-title">Talk with Eliza</h3>
-          <p class="chat-intro">A playful Beatles-themed experiment. Share a thought and Eliza will reply with a Beatles song title.</p>
+          <h3 id="chat-title">Captain Blackbeard</h3>
+          <p class="chat-intro">An old-school, ELIZA-style conversation with a pirate's voice. Share a thought, and Captain Blackbeard will answer with a question.</p>
           <div class="chat-shell">
-            <div class="chat-header"><span class="chat-dot" aria-hidden="true"></span><strong>Eliza</strong><span>here to listen</span></div>
+            <div class="chat-header"><span class="chat-dot" aria-hidden="true"></span><strong>Captain Blackbeard</strong><span>ready to listen, arrr</span></div>
             <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Chat messages"></div>
             <form class="chat-form" id="chat-form">
               <label class="visually-hidden" for="chat-input">Your message</label>
@@ -133,29 +133,42 @@
     }
 
     function elizaReply(input) {
-      if (/\b(kill myself|suicide|hurt myself|self-harm|end my life|want to die|don't want to live)\b/i.test(input)) {
+      const text = input.trim();
+      if (/\b(kill myself|suicide|hurt myself|self-harm|end my life|want to die|don't want to live)\b/i.test(text)) {
         return `I'm sorry things feel this hard. Please tell a trusted adult nearby right now. If you might be in immediate danger, call your local emergency number or go to an adult who can help you stay safe.`;
       }
-      const beatlesSongTitles = [
-        `Across the Universe`,
-        `All You Need Is Love`,
-        `A Hard Day's Night`,
-        `Blackbird`,
-        `Come Together`,
-        `Eleanor Rigby`,
-        `Here Comes the Sun`,
-        `Hey Jude`,
-        `In My Life`,
-        `Let It Be`,
-        `The Long and Winding Road`,
-        `Yesterday`
+      const rules = [
+        [/\b(i am|i'm) (sad|unhappy|upset|lonely|anxious|worried|afraid|scared|angry|stressed|tired)\b/i, m => `Arrr, feeling ${m[2]} can be rough. What do ye think might be behind it?`],
+        [/\bi feel(?: like)?\s+(.+)/i, m => `What makes ye feel ${m[1].replace(/[.!?]+$/, '')}, matey?`],
+        [/\b(i want|i wish)\s+(.+)/i, m => `What might it mean to ye if ye ${m[2].replace(/[.!?]+$/, '')}?`],
+        [/\bi need\s+(.+)/i, m => `What do ye think would help ye with ${m[1].replace(/[.!?]+$/, '')}?`],
+        [/\bmy (mother|mom|father|dad|family|friend|teacher|sister|brother)\b/i, m => `Tell me more about yer relationship with yer ${m[1]}, matey.`],
+        [/\b(because|since)\b/i, () => `Is that the whole reason, or is there more beneath the waves?`],
+        [/\b(always|never|every time)\b/i, () => `Can ye remember a time when it felt different?`],
+        [/\b(hello|hi|hey)\b/i, () => `Ahoy, matey. What thoughts sail through yer mind?`],
+        [/\b(you are|you're)\b/i, () => `What makes ye say that about me, matey?`],
+        [/\bi think\s+(.+)/i, m => `What leads ye to think ${m[1].replace(/[.!?]+$/, '')}?`],
+        [/\b(yes|yeah|yep)\b/i, () => `Aye. What else comes to mind, matey?`],
+        [/\b(no|nope)\b/i, () => `I hear ye. What would feel closer to the truth?`],
+        [/\b(help|advice|what should i do)\b/i, () => `Let's chart it together, matey. What choices have ye considered so far?`],
+        [/\?$/, () => `What do ye reckon the answer might be, matey?`]
       ];
-      return beatlesSongTitles[Math.floor(Math.random() * beatlesSongTitles.length)];
+      for (const [pattern, respond] of rules) {
+        const match = text.match(pattern);
+        if (match) return respond(match);
+      }
+      const reflections = [
+        `Why do ye say ${text.replace(/[.!?]+$/, '')}, matey?`,
+        `How does that make ye feel?`,
+        `What matters most to ye about that?`,
+        `Could ye tell me a little more, matey?`
+      ];
+      return reflections[Math.floor(Math.random() * reflections.length)];
     }
 
     function startChat() {
       chatLog.replaceChildren();
-      addMessage(`Hello, Goodbye`, 'bot');
+      addMessage(`Ahoy, matey. What would ye like to talk about?`, 'bot');
     }
 
     chatForm.addEventListener('submit', event => {
